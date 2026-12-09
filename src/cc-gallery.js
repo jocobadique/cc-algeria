@@ -13,7 +13,8 @@
  * plain URLs.
  *
  * Each monument is a card: name and caption, then its photos and videos as
- * portrait tiles (a video tile shows its poster with a play badge). A tile
+ * portrait tiles (a video tile shows its poster with a play badge; a card with
+ * only a video shows it as one wide 16:9 tile, cropped from the frame). A tile
  * opens a full-screen viewer for that monument's media, with previous/next,
  * arrow keys, swipe, Escape to close; videos play there with sound and
  * controls.
@@ -81,6 +82,11 @@ cc-gallery .ccg-badge svg { margin-left: 4px; }
 cc-gallery .ccg-tile:hover .ccg-badge { transform: scale(1.08); }
 cc-gallery .ccg-tile-video { cursor: pointer; }
 cc-gallery .ccg-odd > .ccg-tile:last-child { grid-column: 1 / -1; }
+/* A card whose only media is a video shows it as a wide 16:9 tile, cropped
+   from the upright phone video a little above the middle (the viewer plays
+   the whole frame). */
+cc-gallery .ccg-landscape .ccg-tile { aspect-ratio: 16 / 9; }
+cc-gallery .ccg-landscape .ccg-tile img { object-position: 50% 40%; }
 
 @media (max-width: 560px) {
   cc-gallery .ccg-list { gap: 24px; }
@@ -183,6 +189,8 @@ cc-gallery [hidden] { display: none !important; }
         type: "video",
         title,
         thumb: posterId ? `${WIX}${posterId}/v1/fill/w_480,h_640,al_c,q_80,enc_auto/${posterId}` : "",
+        // Whole poster for a wide tile, which crops it in CSS.
+        still: posterId ? `${WIX}${posterId}/v1/fit/w_1280,h_1280,q_85,enc_auto/${posterId}` : "",
         poster,
         // Wix always makes 480p (and 360p); the browser plays the first that
         // loads. 480p keeps a portrait phone video at its full 576px width.
@@ -410,7 +418,8 @@ cc-gallery [hidden] { display: none !important; }
             .join(" · ");
           // Stretched past its tiles: text beside them. On tablets a card's tiles
           // share one row (up to 4); on phones two a row, an odd last one full width.
-          const wide = n < span;
+          const landscape = videos === n;
+          const wide = n < span && (!landscape || cols === 4);
           const tileCols = cols === 1 ? Math.min(n, 2) : cols === 2 ? Math.min(n, span * 2) : Math.min(n, span);
           const odd = cols === 1 && n > 1 && n % 2 === 1;
           const tiles = g.media
@@ -419,19 +428,19 @@ cc-gallery [hidden] { display: none !important; }
               const label = m.title ? `<span class="ccg-tile-label">${esc(m.title)}</span>` : "";
               if (m.type === "video") {
                 return `<button type="button" class="ccg-tile ccg-tile-video" data-open="${esc(g.id)}" data-i="${i}" aria-label="${esc(`${videoLabel}: ${alt}`)}">
-                  ${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy">` : ""}
+                  ${(landscape && m.still) || m.thumb ? `<img src="${esc((landscape && m.still) || m.thumb)}" alt="" loading="lazy">` : ""}
                   <span class="ccg-badge">${PLAY}</span>${label}</button>`;
               }
               return `<button type="button" class="ccg-tile" data-open="${esc(g.id)}" data-i="${i}">
                 <img src="${esc(m.thumb)}" alt="${esc(alt)}" loading="lazy">${label}</button>`;
             })
             .join("");
-          // A lone video gets a bigger share of a wide card than a photo would.
-          const tileFr = videos ? Math.max(n, span * 0.4) : n;
+          // A wide video tile takes about two thirds of the card, text beside it.
+          const tileFr = landscape ? span * 0.65 : videos ? Math.max(n, span * 0.4) : n;
           const blockStyle =
             `grid-column: span ${span};` + (wide ? ` grid-template-columns: minmax(0, ${span - tileFr}fr) minmax(0, ${tileFr}fr);` : "");
           return `
-          <article class="ccg-block${wide ? " ccg-wide" : ""}" style="${blockStyle}">
+          <article class="ccg-block${wide ? " ccg-wide" : ""}${landscape ? " ccg-landscape" : ""}" style="${blockStyle}">
             <div class="ccg-text">
               <p class="ccg-count">${esc(count)}</p>
               <h3 class="ccg-name">${esc(g.title)}</h3>
