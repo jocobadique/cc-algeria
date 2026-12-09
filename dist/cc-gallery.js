@@ -1,4 +1,4 @@
-/*! cc-gallery v1.13.0 */
+/*! cc-gallery v1.13.1 */
 /*
  * <cc-gallery> — Classic Compass "Algeria Initiative" photo and video gallery:
  * the real photos from the monuments where the QR codes are placed.
@@ -59,10 +59,11 @@ cc-gallery .ccg-eyebrow { margin: 0 0 12px; font: 600 0.78rem/1.4 var(--ccg-body
 cc-gallery .ccg-title { margin: 0; font: 500 clamp(1.9rem, 3.4vw, 2.9rem)/1.12 var(--ccg-display); color: var(--ccg-deep); text-wrap: balance; }
 
 /* Cards sit on a grid of 4 columns (2 on tablets, 1 on phones; set from the
-   element's width in JS). A card spans as many columns as it has tiles, so a
-   monument with one photo takes one column and one with four takes a row.
-   Cards are packed in order, a small one moving up into a gap, and the last
-   card of a row that isn't full stretches, with its text beside the tiles. */
+   element's width in JS). On desktop a monument with a video or with 3 or more
+   photos takes a full row; one with 1 or 2 photos takes half a row, so two of them
+   sit side by side (a half card moves up into an earlier half row). A half
+   card left alone in a row stretches. A card wider than its tiles puts its
+   text beside them. */
 cc-gallery .ccg-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
 cc-gallery .ccg-block { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 26px; background: var(--ccg-card); border: 2px solid var(--ccg-deep); border-radius: 24px; box-shadow: 6px 6px 0 var(--ccg-accent); }
 cc-gallery .ccg-block.ccg-wide { display: grid; column-gap: 28px; align-items: start; }
@@ -223,14 +224,20 @@ cc-gallery [hidden] { display: none !important; }
   // Columns for the element's width: 4 on desktop, 2 on tablets, 1 on phones.
   const columnsFor = (width) => (width >= 880 ? 4 : width >= 520 ? 2 : 1);
 
-  // Packs the monuments into rows of `cols` columns. Each takes as many columns
-  // as it has tiles (up to `cols`) and goes in the first row with room, so a
-  // small one can move up into a gap. The last card of a row that isn't full
-  // stretches to fill it. Returns the cards in reading order with their spans.
+  // On desktop a monument with a video or 3+ photos takes the full row, others
+  // half. On tablets and phones every card takes the full row (a half card's
+  // two small tiles would sit beside a much taller single photo).
+  const spanFor = (g, cols) =>
+    cols < 4 || g.media.length >= 3 || g.media.some((m) => m.type === "video") ? cols : cols / 2;
+
+  // Packs the monuments into rows of `cols` columns. Each goes in the first row
+  // with room, so a half card can move up beside an earlier one. The last card
+  // of a row that isn't full stretches to fill it. Returns the cards in reading
+  // order with their spans.
   function pack(items, cols) {
     const rows = [];
     for (const g of items) {
-      const span = Math.min(g.media.length, cols);
+      const span = spanFor(g, cols);
       let row = rows.find((r) => r.free >= span);
       if (!row) rows.push((row = { free: cols, cards: [] }));
       row.cards.push({ g, span });
@@ -420,7 +427,10 @@ cc-gallery [hidden] { display: none !important; }
                 <img src="${esc(m.thumb)}" alt="${esc(alt)}" loading="lazy">${label}</button>`;
             })
             .join("");
-          const blockStyle = `grid-column: span ${span};` + (wide ? ` grid-template-columns: minmax(0, ${span - n}fr) minmax(0, ${n}fr);` : "");
+          // A lone video gets a bigger share of a wide card than a photo would.
+          const tileFr = videos ? Math.max(n, span * 0.4) : n;
+          const blockStyle =
+            `grid-column: span ${span};` + (wide ? ` grid-template-columns: minmax(0, ${span - tileFr}fr) minmax(0, ${tileFr}fr);` : "");
           return `
           <article class="ccg-block${wide ? " ccg-wide" : ""}" style="${blockStyle}">
             <div class="ccg-text">

@@ -67,7 +67,7 @@ AlgeriaGallery collection (one item per monument):
 | Order | `order` | Card order |
 | Published | `published` | Unchecked items are hidden |
 
-Cards are laid out on 4 columns (2 on tablets, 1 on phones, from the element's own width): a card takes as many columns as it has tiles, a small card moves up into a gap, and the last card of a row that isn't full stretches with its text beside the tiles. So with the current five monuments the desktop rows are Arch of Trajan + Capitolium + Roman Theatre, then the Roman Forum, then the Residential Ruins.
+Cards are laid out on 4 columns (2 on tablets, 1 on phones, from the element's own width): on desktop a monument with a video or with 3 or more photos takes a full row, one with 1 or 2 photos half a row (on tablets and phones every card takes a full row), so two of them sit side by side (a half card moves up beside an earlier one if a full card comes between them). A half card left alone stretches, and a card wider than its tiles puts its text beside them. So with the current five monuments the rows are the Arch of Trajan video, then Capitolium + Roman Theatre, then the Roman Forum, then the Residential Ruins.
 
 Optional attributes: `eyebrow` and `heading` (leave empty, the page has its own), `video-label` (the play badge's label for screen readers, default "Play video"). The "1 video" / "4 photos" line on each card is generated.
 
