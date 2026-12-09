@@ -1,8 +1,10 @@
-// Wix page code for the Algeria Initiative page. Change #customElement1 if the
-// custom element has a different ID in Studio.
+// Wix page code for the Algeria Initiative page, which holds two custom elements:
+//   #customElement1  <cc-algeria>  the monument cards, from the "Monuments" collection
+//   #customElement2  <cc-gallery>  the photos and videos from Timgad, from the
+//                                  "AlgeriaGallery" collection
+// Change the IDs if the elements have different ones in Studio.
 //
-// Reads the "Monuments" CMS collection and hands the items to <cc-algeria>.
-// Monuments with Published unchecked are left out; Order sets the card order.
+// Items with Published unchecked are left out; Order sets the order.
 //
 // It also sets the page's structured data (JSON-LD) from the same items. The
 // element draws the cards in the browser, so this is what puts the monuments
@@ -35,20 +37,20 @@ function structuredData(items) {
   ];
 }
 
-$w.onReady(async () => {
-  const algeria = $w("#customElement1");
-  let items = [];
+async function load(collection) {
   try {
-    ({ items } = await wixData
-      .query("Monuments")
-      .eq("published", true)
-      .ascending("order")
-      .limit(100)
-      .find());
+    const { items } = await wixData.query(collection).eq("published", true).ascending("order").limit(100).find();
+    return items;
   } catch (err) {
-    console.error("Could not load Monuments", err);
+    console.error(`Could not load ${collection}`, err);
+    return [];
   }
-  algeria.setAttribute("monuments", JSON.stringify(items));
+}
+
+$w.onReady(async () => {
+  const [items, gallery] = await Promise.all([load("Monuments"), load("AlgeriaGallery")]);
+  $w("#customElement1").setAttribute("monuments", JSON.stringify(items));
+  $w("#customElement2").setAttribute("gallery", JSON.stringify(gallery));
   // Awaited inside onReady so the server render includes it.
   if (items.length) {
     await wixSeoFrontend.setStructuredData(structuredData(items)).catch((err) => console.error("Could not set structured data", err));

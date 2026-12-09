@@ -9,6 +9,7 @@ The repo also holds two more elements built the same way, each for its own page 
 - `<cc-events>`: the programs from the **Events** collection, as cards with venue filters and a details popup with a photo gallery and the program's dated sessions from the **Sessions** collection.
 - `<cc-partners>`: the partners from the **Partners** collection, as logo cards with collaboration details and a website link.
 - `<cc-team>`: the team section on the homepage, from the **Team** collection: a wide card for the founder, then a card per member with photo, eyebrow, name and bio. The founder card shows its links as buttons, the last one solid.
+- `<cc-gallery>`: the photos and videos from the monuments where the QR codes are placed, on the Algeria page, from the **AlgeriaGallery** collection: a card per monument with its caption and photo tiles, and a full-screen viewer that also plays the videos. See [Algeria page: photos from Timgad](#algeria-page-photos-from-timgad).
 - `<cc-videos>`: the educational videos on the homepage, from the **Videos** collection: a card per YouTube playlist with image, title, a red YouTube-style Watch Playlist button (right under the title, lined up across a row) and description.
 
 ## Use in Wix Studio
@@ -51,6 +52,24 @@ Optional attributes, set in the element's settings in Studio:
 | Published | `published` | Unchecked items are hidden |
 
 Editors change content in the CMS; nothing in this repo needs to change for new monuments.
+
+## Algeria page: photos from Timgad
+
+A second element on the Algeria page, in its own section with a native heading and the native line saying who took the photos. Server URL file `dist/cc-gallery.js`, tag name `cc-gallery`. `wix/algeria.page.js` loads both collections and passes this one on `gallery` to `#customElement2`.
+
+AlgeriaGallery collection (one item per monument):
+
+| Field | Key | Used for |
+| --- | --- | --- |
+| Monument | `title` | Card heading and viewer title |
+| Caption | `description` | Text under the heading, when set |
+| Photos & Videos | `media` | The tiles, in the gallery's order. A photo or video's own title, when set, shows on its tile and in the viewer (for example "House of Sertius (Domus of Sertius)"). Videos play in the viewer at Wix's 480p rendition (a portrait phone video's full width) |
+| Order | `order` | Card order |
+| Published | `published` | Unchecked items are hidden |
+
+Cards are laid out on 4 columns (2 on tablets, 1 on phones, from the element's own width): a card takes as many columns as it has tiles, a small card moves up into a gap, and the last card of a row that isn't full stretches with its text beside the tiles. So with the current five monuments the desktop rows are Arch of Trajan + Capitolium + Roman Theatre, then the Roman Forum, then the Residential Ruins.
+
+Optional attributes: `eyebrow` and `heading` (leave empty, the page has its own), `video-label` (the play badge's label for screen readers, default "Play video"). The "1 video" / "4 photos" line on each card is generated.
 
 ## Events and Partners
 
@@ -200,5 +219,5 @@ The band is sized in pixels from the layout, so it stays in place when a filter 
 
 - Edit the elements in `src/`.
 - `python build.py v1.1.0` writes every `src/cc-*.js` to `dist/` with a version banner. Commit `dist/`, tag the commit, push the tag, then update the tag in the Server URLs.
-- `preview.html`, `preview-events.html`, `preview-partners.html`, `preview-team.html`, `preview-videos.html` and `preview-impact.html` stand in for the Wix pages: they load `sample-monuments.json`, `sample-events.json` (with `sample-sessions.json`), `sample-partners.json`, `sample-team.json`, `sample-videos.json` and `sample-impact.json` (exports of the CMS collections) the same way the page code does. Serve the folder (for example `npx serve .`) and open them, since they fetch the JSON.
+- `preview.html`, `preview-gallery.html`, `preview-events.html`, `preview-partners.html`, `preview-team.html`, `preview-videos.html` and `preview-impact.html` stand in for the Wix pages: they load `sample-monuments.json`, `sample-gallery.json`, `sample-events.json` (with `sample-sessions.json`), `sample-partners.json`, `sample-team.json`, `sample-videos.json` and `sample-impact.json` (exports of the CMS collections) the same way the page code does. Serve the folder (for example `npx serve .`) and open them, since they fetch the JSON.
 - `node shoot.cjs 375,768,1366` saves full-page and popup screenshots to `shots/` (needs `npm i playwright`).
