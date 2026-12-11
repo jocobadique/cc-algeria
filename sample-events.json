@@ -148,6 +148,19 @@
     "order": 5,
     "sponsor": "Sponsored by US Dept of State NSLI-Y 20th Anniversary Alumni Grant",
     "impactFacts": "3 workshops\nNovember 2026",
-    "impactPoints": "Library Workshop: Discover Korean: Language, Stories & Culture (approx 20 students)\nLibrary Workshop: From Erie to Seoul: NSLI-Y & International Exchange (approx 20 students)\nScouts Workshop: Discover Korean & NSLI-Y, at a Scouts Pack Meeting (approx 30 students)\nPodcast: International Exchange Perspectives with Fulbright FLTAs Yu Jen Chang and/or Rania Al Qiq, about language learning and international exchange\nBlog Posts/ VLogs from fellow NSLI-Y Alumni, published on the Classic Compass website and social media"
+    "impactPoints": "Library Workshop: Discover Korean: Language, Stories & Culture (approx 20 students)\nLibrary Workshop: From Erie to Seoul: NSLI-Y & International Exchange (approx 20 students)\nScouts Workshop: Discover Korean & NSLI-Y, at a Scouts Pack Meeting (approx 30 students)\nPodcast: International Exchange Perspectives with Fulbright FLTAs Yu Jen Chang and/or Rania Al Qiq, about language learning and international exchange\nBlog Posts/ VLogs from fellow NSLI-Y Alumni, published on the Classic Compass website and social media",
+    "coverImage": "wix:image://v1/d788fe_c1f7ab86ded74eccbbfcd0977790cbe6~mv2.jpg/events-nsliy-cover.jpg#originWidth=1600&originHeight=1200",
+    "gallery": [
+      {
+        "type": "image",
+        "src": "wix:image://v1/d788fe_352fc99c97c64008a1b31ef50fadd45b~mv2.jpg/events-nsliy-1-erie-to-seoul.jpg#originWidth=1600&originHeight=2071",
+        "title": ""
+      },
+      {
+        "type": "image",
+        "src": "wix:image://v1/d788fe_9237efa65e6e49a791d2305a89bbf90a~mv2.jpg/events-nsliy-2-discover-korean.jpg#originWidth=1600&originHeight=2071",
+        "title": ""
+      }
+    ]
   }
 ]

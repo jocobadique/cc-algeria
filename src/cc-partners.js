@@ -8,6 +8,10 @@
  *   $w('#customElement1').setAttribute('partners', JSON.stringify(items))
  * The logo can be a Wix image URI (wix:image://v1/...) or a plain URL.
  *
+ * A partner with a `featureImage` (a screenshot of a post or podcast) gets
+ * a full-row card with the image on it, linked to `featureUrl`. `link2Url`
+ * and `link2Label` add a second link, shown as a button, on any card.
+ *
  * It renders into the light DOM (not a shadow root) so the partner names
  * and collaboration details are part of the page for search engines. All
  * styles are scoped under `cc-partners` and prefixed `ccp-`.
@@ -72,6 +76,28 @@ cc-partners .ccp-name { margin: 0; font: 500 1.5rem/1.2 var(--ccp-display); colo
 cc-partners .ccp-desc { margin: 12px 0 20px; font-size: 0.93rem; color: var(--ccp-muted); white-space: pre-line; }
 cc-partners .ccp-link { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--ccp-border); padding: 14px 0 0; font: 600 0.95rem var(--ccp-body); color: var(--ccp-primary); text-decoration: none; }
 cc-partners .ccp-link:hover { color: var(--ccp-deep); }
+cc-partners .ccp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 20px; padding: 12px 20px; border: 2px solid var(--ccp-deep); border-radius: 999px; background: var(--ccp-deep); color: #fff; font: 600 0.95rem/1.2 var(--ccp-body); text-align: center; text-decoration: none; transition: background .2s; box-shadow: 4px 4px 0 var(--ccp-accent); }
+cc-partners .ccp-btn:hover { background: var(--ccp-primary); }
+cc-partners .ccp-btn svg { flex: none; }
+
+/* A partner with a feature image takes the whole row: logo and text on the
+   left (no logo box without a logo), the linked image on the right. On small
+   screens the image comes first. */
+cc-partners .ccp-card.is-feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+cc-partners .ccp-main { display: flex; flex-direction: column; min-width: 0; }
+cc-partners .is-feature .ccp-btn { align-self: flex-start; }
+cc-partners .is-feature .ccp-body { justify-content: center; padding: 32px; }
+cc-partners .is-feature .ccp-link { margin-top: 12px; }
+cc-partners .is-feature .ccp-name { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+cc-partners .ccp-feature { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 28px; border-left: 2px solid var(--ccp-deep); background: var(--ccp-accent); text-decoration: none; }
+cc-partners .ccp-feature img { display: block; width: 100%; max-width: 680px; height: auto; border: 2px solid var(--ccp-deep); border-radius: 12px; }
+@media (max-width: 900px) {
+  cc-partners .ccp-card.is-feature { grid-template-columns: minmax(0, 1fr); }
+  cc-partners .ccp-feature { order: -1; border-left: 0; border-bottom: 2px solid var(--ccp-deep); padding: 20px; }
+  cc-partners .is-feature .ccp-body { padding: 22px 24px 20px; }
+}
+cc-partners .ccp-watch { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 11px 22px 11px 18px; border: 2px solid var(--ccp-deep); border-radius: 999px; background: #e00000; color: #fff; font: 600 0.95rem/1.2 var(--ccp-body); box-shadow: 3px 3px 0 var(--ccp-deep); transition: transform .2s; }
+cc-partners a.ccp-feature:hover .ccp-watch { transform: translate(-2px, -2px); }
 
 cc-partners .ccp-skel { background: linear-gradient(90deg, var(--ccp-secondary), #effbfa, var(--ccp-secondary)); background-size: 200% 100%; animation: ccp-shimmer 1.4s infinite; border-radius: 24px; aspect-ratio: 4 / 4; }
 @keyframes ccp-shimmer { to { background-position: -200% 0; } }
@@ -84,6 +110,12 @@ cc-partners [hidden] { display: none !important; }
 
   const ARROW =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+  const PLAY =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+  // Only a YouTube link gets the "Watch on YouTube" button under its image.
+  const isVideo = (url) => /^https?:\/\/([\w-]+\.)?(youtube\.com|youtu\.be)\//i.test(url);
 
   // Default reach of the band into the first row of cards, in pixels.
   const BAND_DEPTH = 140;
@@ -150,6 +182,10 @@ cc-partners [hidden] { display: none !important; }
         logo: p.logo || "",
         collaboration: p.collaboration || "",
         website: p.website || "",
+        featureImage: p.featureImage || "",
+        featureUrl: p.featureUrl || "",
+        link2Url: p.link2Url || "",
+        link2Label: p.link2Label || "",
         order: typeof p.order === "number" ? p.order : i + 1,
       }))
       .sort((a, b) => a.order - b.order);
@@ -265,22 +301,32 @@ cc-partners [hidden] { display: none !important; }
       this._el.grid.innerHTML = Array.from({ length: 3 }, () => '<div class="ccp-skel" aria-hidden="true"></div>').join("");
     }
 
+    _feature(p) {
+      const video = isVideo(p.featureUrl);
+      const size = String(p.featureImage).match(/originWidth=(\d+)&originHeight=(\d+)/);
+      const img = `<img src="${esc(imageUrl(p.featureImage, 1360))}" alt="${p.featureUrl ? "" : esc(p.title)}" loading="lazy"${size ? ` width="${size[1]}" height="${size[2]}"` : ""}>`;
+      if (!p.featureUrl) return `<div class="ccp-feature">${img}</div>`;
+      const name = video ? `Watch on YouTube: ${p.title}` : p.title;
+      return `<a class="ccp-feature" href="${esc(p.featureUrl)}" target="_blank" rel="noopener" aria-label="${esc(name)}">${img}${video ? `<span class="ccp-watch">${PLAY} Watch on YouTube</span>` : ""}</a>`;
+    }
+
     _renderGrid() {
       const label = this.getAttribute("link-label") || "Visit website";
       this._el.grid.innerHTML = this.partners
-        .map(
-          (p) => `
-          <article class="ccp-card">
-            <div class="ccp-logo">
+        .map((p) => {
+          const main = `
+            ${p.featureImage && !p.logo ? "" : `<div class="ccp-logo">
               ${p.logo ? `<img src="${esc(imageUrl(p.logo, 600))}" alt="${esc(p.title)} logo" loading="lazy">` : `<span class="ccp-mono" aria-hidden="true">${esc(initials(p.title))}</span>`}
-            </div>
+            </div>`}
             <div class="ccp-body">
               <h3 class="ccp-name">${esc(p.title)}</h3>
               <p class="ccp-desc">${esc(p.collaboration)}</p>
+              ${p.link2Url && p.link2Label ? `<a class="ccp-btn" href="${esc(p.link2Url)}" target="_blank" rel="noopener">${esc(p.link2Label)} ${ARROW}</a>` : ""}
               ${p.website ? `<a class="ccp-link" href="${esc(p.website)}" target="_blank" rel="noopener">${esc(label)} ${ARROW}</a>` : ""}
-            </div>
-          </article>`,
-        )
+            </div>`;
+          if (!p.featureImage) return `<article class="ccp-card">${main}</article>`;
+          return `<article class="ccp-card is-feature"><div class="ccp-main">${main}</div>${this._feature(p)}</article>`;
+        })
         .join("");
     }
   }

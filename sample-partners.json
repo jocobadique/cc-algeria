@@ -2,7 +2,9 @@
   {
     "title": "Scouting America",
     "collaboration": "Collaboration details coming soon.",
-    "order": 1
+    "order": 1,
+    "logo": "wix:image://v1/d788fe_24e4859178564202909b6c7d46e0ba19~mv2.jpg/Cub-Scouts-logo.jpg#originWidth=564&originHeight=564",
+    "website": "https://www.scouting.org/"
   },
   {
     "title": "Erie Blasco Library",
@@ -22,6 +24,10 @@
     "title": "Mercyhurst University Department of World Languages and Culture",
     "collaboration": "Connection to Fulbright FLTA guest speakers",
     "website": "https://www.mercyhurst.edu/",
-    "order": 4
+    "order": 4,
+    "featureImage": "wix:image://v1/d788fe_64f1eb309a9148a4a469136ae72bb9c2~mv2.png/partners-mercyhurst-podcast.png#originWidth=680&originHeight=545",
+    "featureUrl": "https://www.youtube.com/watch?v=2E-vmhuSO_Q",
+    "link2Url": "https://www.facebook.com/groups/6722017878/posts/10163821581757879/",
+    "link2Label": "See the post on Facebook"
   }
 ]
